@@ -1,3 +1,43 @@
+<script setup lang="ts">
+import { ref, watch, onUnmounted } from "vue";
+
+const { $gsap } = useNuxtApp();
+const { isPreloading } = useUI();
+const title = ref<HTMLElement | null>(null);
+
+let ctx: ReturnType<typeof $gsap.context> | undefined;
+
+const playAnimation = () => {
+  if (!title.value) return;
+
+  ctx?.revert();
+  ctx = $gsap.context(() => {
+    const tl = $gsap.timeline();
+    tl.from(title.value, {
+      opacity: 0,
+      yPercent: 100,
+      duration: 0.8,
+      ease: "power3.out",
+      clearProps: "transform",
+    });
+  });
+};
+
+watch(
+  isPreloading,
+  (loading) => {
+    if (!loading) {
+      playAnimation();
+    }
+  },
+  { immediate: true },
+);
+
+onUnmounted(() => {
+  ctx?.revert();
+});
+</script>
+
 <template>
   <section
     class="relative min-h-screen bg-hive-dark overflow-hidden flex flex-col justify-between font-primary text-honey-light select-none px-6 sm:px-10 lg:px-16 py-10"
@@ -26,6 +66,7 @@
         </div>
 
         <h1
+          ref="title"
           class="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight text-white leading-[1.1]"
         >
           Pure Liquid Gold,
