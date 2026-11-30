@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from "vue";
+import { ref, onMounted, onUnmounted, nextTick } from "vue";
 import type { ComponentPublicInstance } from "vue";
 import type { ScrollTrigger as ScrollTriggerType } from "gsap/ScrollTrigger";
 
@@ -9,7 +9,7 @@ const rootEle = ref<HTMLElement | null>(null);
 const beeEle = ref<HTMLElement | ComponentPublicInstance | null>(null);
 const beeShadowEle = ref<HTMLElement | ComponentPublicInstance | null>(null);
 
-const beeSize = 150;
+const beeSize = ref(150);
 const startY = -800;
 
 // shared scope — visible to BOTH onMounted and onUnmounted
@@ -68,13 +68,27 @@ function sampleKeyframes(
 }
 
 function updateLayout(): void {
-  centerX = window.innerWidth / 2;
+  const width = window.innerWidth;
+
+  if (width < 640) {
+    beeSize.value = 76;
+  } else if (width < 1024) {
+    beeSize.value = 110;
+  } else {
+    beeSize.value = 150;
+  }
+
+  centerX = width / 2;
   endY = window.innerHeight + 180;
-  swayReach = window.innerWidth * 0.4;
+  swayReach = width * 0.4;
 }
 
 function positionBee(progress: number): void {
   if (!beeNode || !shadowNode) return;
+
+  const currentSize = beeSize.value;
+  const shadowOffsetX = Math.round(currentSize * 0.13);
+  const shadowOffsetY = Math.round(currentSize * 0.53);
 
   const xOffset =
     sampleKeyframes(horizontalKeyframes, progress, "offset") * swayReach;
@@ -89,12 +103,12 @@ function positionBee(progress: number): void {
     sampleKeyframes(horizontalKeyframes, nextProgress, "offset") * swayReach;
   const tilt = (nextX - x) * 0.1;
 
-  $gsap.set(beeNode, { x: x - beeSize / 2, y, rotation: tilt });
+  $gsap.set(beeNode, { x: x - currentSize / 2, y, rotation: tilt });
 
   const heightField = Math.sin(dropFactor * Math.PI);
   $gsap.set(shadowNode, {
-    x: x - beeSize / 2 + 20,
-    y: y + heightField * 50 + 80,
+    x: x - currentSize / 2 + shadowOffsetX,
+    y: y + heightField * 50 + shadowOffsetY,
     scale: 1 + heightField * 0.5,
     opacity: Math.max(0.2, 1 - heightField * 0.6),
     skewX: tilt * 0.5,
@@ -106,8 +120,9 @@ let resizeTimer: ReturnType<typeof setTimeout> | undefined;
 // single stable reference for add/removeEventListener
 function doScrollTriggerRefresh(): void {
   if (resizeTimer) clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
+  resizeTimer = setTimeout(async () => {
     updateLayout(); // recompute viewport-dependent math
+    await nextTick(); // wait for :width prop DOM update
     positionBee(trigger?.progress ?? 0); // re-place the bee immediately
     $ScrollTrigger.refresh(); // then re-measure triggers
   }, 150);
@@ -156,8 +171,8 @@ onUnmounted(() => {
     <!-- bee shadow -->
     <UiBee
       ref="beeShadowEle"
-      class="fixed brightness-0 blur-[0.4rem] top-[1rem] left-[7rem] z-50"
-      :width="beeSize - 40"
+      class="fixed brightness-0 blur-[0.4rem] top-[1rem] left-4 sm:left-[7rem] z-50"
+      :width="Math.max(40, beeSize - 40)"
     />
 
     <SectionsHeroSection />
