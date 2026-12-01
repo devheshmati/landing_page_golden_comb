@@ -8,22 +8,15 @@ const container = ref<HTMLElement | null>(null);
 onMounted(() => {
   if (hasPreloaded.value) {
     isPreloading.value = false;
-    return;
   }
 
-  if (isPreloading.value && container.value) {
+  if (container.value) {
     $gsap.from(container.value, {
       autoAlpha: 0,
       ease: "power3.out",
       duration: 0.5,
       clearProps: "transform,opacity,visibility",
-      onComplete: () => {
-        isPreloading.value = false;
-        hasPreloaded.value = true;
-      },
     });
-  } else {
-    isPreloading.value = false;
   }
 });
 </script>

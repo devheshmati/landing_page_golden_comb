@@ -2,15 +2,21 @@
 import { ref, onMounted, onUnmounted } from "vue";
 
 const { $gsap } = useNuxtApp();
-const { closePreloading } = useUI();
+const { closePreloading, hasPreloaded } = useUI();
 
 const preloaderContainer = ref<HTMLElement | null>(null);
 const preloaderSpin = ref<HTMLElement | null>(null);
 const preloaderText = ref<HTMLElement | null>(null);
 
 let ctx: ReturnType<typeof $gsap.context> | undefined;
+let closeCtx: ReturnType<typeof $gsap.context> | undefined;
 let timeoutId: ReturnType<typeof setTimeout> | undefined;
 let isClosing = false;
+
+const finishPreloader = () => {
+  hasPreloaded.value = true;
+  closePreloading();
+};
 
 const handlePreloader = () => {
   if (isClosing) return;
@@ -21,15 +27,17 @@ const handlePreloader = () => {
     return;
   }
 
-  $gsap.to(preloaderContainer.value, {
-    autoAlpha: 0,
-    ease: "power3.out",
-    duration: 0.8,
-    overwrite: "auto",
-    onComplete: () => {
-      closePreloading();
-    },
-  });
+  closeCtx = $gsap.context(() => {
+    $gsap.to(preloaderContainer.value, {
+      autoAlpha: 0,
+      ease: "power3.out",
+      duration: 0.8,
+      overwrite: "auto",
+      onComplete: () => {
+        finishPreloader();
+      },
+    });
+  }, preloaderContainer.value);
 };
 
 onMounted(() => {
@@ -57,11 +65,12 @@ onMounted(() => {
     }
   }, preloaderContainer.value ?? undefined);
 
-  timeoutId = setTimeout(handlePreloader, 1000);
+  timeoutId = setTimeout(handlePreloader, 1400);
 });
 
 onUnmounted(() => {
   if (timeoutId) clearTimeout(timeoutId);
+  closeCtx?.revert();
   ctx?.revert();
 });
 </script>
@@ -69,7 +78,7 @@ onUnmounted(() => {
 <template>
   <div
     ref="preloaderContainer"
-    class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black text-white"
+    class="fixed inset-0 z-100 flex flex-col items-center justify-center bg-black text-white"
   >
     <div
       ref="preloaderSpin"
