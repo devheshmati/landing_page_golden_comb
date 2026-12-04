@@ -2,15 +2,230 @@
 definePageMeta({
   layout: "empty",
 });
+
+import { ref, onMounted, onUnmounted, watch, nextTick } from "vue";
+
+const { $gsap, $SplitText, $ScrollTrigger } = useNuxtApp();
+const { isPreloading } = useUI();
+
+const sectionRef = ref<HTMLElement | null>(null);
+const homeLink = ref<HTMLElement | null>(null);
+const topText = ref<HTMLElement | null>(null);
+const mainTitle = ref<HTMLElement | null>(null);
+const dateEle = ref<HTMLElement | null>(null);
+const subTitle1 = ref<HTMLElement | null>(null);
+const subTitle2 = ref<HTMLElement | null>(null);
+const subTitle3 = ref<HTMLElement | null>(null);
+const subTitle4 = ref<HTMLElement | null>(null);
+const subTitle5 = ref<HTMLElement | null>(null);
+const subTitle6 = ref<HTMLElement | null>(null);
+const subTitle7 = ref<HTMLElement | null>(null);
+const subTitle8 = ref<HTMLElement | null>(null);
+const subTitle9 = ref<HTMLElement | null>(null);
+const subTitle10 = ref<HTMLElement | null>(null);
+const subTitle11 = ref<HTMLElement | null>(null);
+const subText1 = ref<HTMLElement | null>(null);
+const subText2 = ref<HTMLElement | null>(null);
+const subText3 = ref<HTMLElement | null>(null);
+const subText4 = ref<HTMLElement | null>(null);
+const subText5 = ref<HTMLElement | null>(null);
+const subText6 = ref<HTMLElement | null>(null);
+const subText7 = ref<HTMLElement | null>(null);
+const subText8 = ref<HTMLElement | null>(null);
+const subText9 = ref<HTMLElement | null>(null);
+const subText10 = ref<HTMLElement | null>(null);
+const subText11 = ref<HTMLElement | null>(null);
+
+let initCtx: ReturnType<typeof $gsap.context> | undefined;
+let playCtx: ReturnType<typeof $gsap.context> | undefined;
+
+let splitTopText: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText1: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText2: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText3: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText4: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText5: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText6: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText7: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText8: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText9: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText10: ReturnType<typeof $SplitText.create> | undefined;
+let splitSubText11: ReturnType<typeof $SplitText.create> | undefined;
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const showEverythingImmediately = () => {
+  $gsap.set(
+    [
+      homeLink.value,
+      splitTopText?.lines ?? [],
+      mainTitle.value,
+      dateEle.value,
+      subTitle1.value,
+      subTitle2.value,
+      subTitle3.value,
+      subTitle4.value,
+      subTitle5.value,
+      subTitle6.value,
+      subTitle7.value,
+      subTitle8.value,
+      subTitle9.value,
+      subTitle10.value,
+      subTitle11.value,
+      splitSubText1?.lines ?? [],
+      splitSubText2?.lines ?? [],
+      splitSubText3?.lines ?? [],
+      splitSubText4?.lines ?? [],
+      splitSubText5?.lines ?? [],
+      splitSubText7?.lines ?? [],
+      splitSubText8?.lines ?? [],
+      splitSubText9?.lines ?? [],
+      splitSubText10?.lines ?? [],
+      splitSubText11?.lines ?? [],
+    ],
+    {
+      autoAlpha: 1,
+      xPercent: 0,
+      yPercent: 0,
+    },
+  );
+};
+
+const applyInitialState = () => {
+  initCtx?.revert();
+  initCtx = $gsap.context(() => {
+    if (title.value) {
+      $gsap.set(title.value, {
+        autoAlpha: 0,
+        yPercent: -100,
+      });
+    }
+
+    if (splitContent?.lines?.length) {
+      $gsap.set(splitContent.lines, {
+        autoAlpha: 0,
+        yPercent: 100,
+      });
+    } else if (contentEl.value) {
+      $gsap.set(contentEl.value, {
+        autoAlpha: 0,
+        yPercent: 30,
+      });
+    }
+
+    if (mainImg.value) {
+      $gsap.set(mainImg.value, {
+        autoAlpha: 0,
+        scale: 1.2,
+        filter: "blur(10px)",
+      });
+    }
+  }, sectionRef.value);
+};
+
+const playAnimation = () => {
+  if (!sectionRef.value) return;
+
+  if (prefersReducedMotion()) {
+    playCtx?.revert();
+    initCtx?.revert();
+    showEverythingImmediately();
+    return;
+  }
+
+  playCtx?.revert();
+  applyInitialState();
+
+  const contentTargets = splitContent?.lines?.length
+    ? splitContent.lines
+    : contentEl.value;
+
+  playCtx = $gsap.context(() => {
+    const tl = $gsap.timeline({
+      scrollTrigger: {
+        trigger: sectionRef.value,
+        start: "top center",
+        end: "top center",
+        toggleActions: "play none resume reverse",
+      },
+    });
+
+    if (title.value) {
+      tl.to(title.value, {
+        autoAlpha: 1,
+        yPercent: 0,
+        ease: "expo.out",
+        duration: 0.7,
+      });
+    }
+
+    if (contentTargets) {
+      tl.to(
+        contentTargets,
+        {
+          stagger: {
+            each: 0.12,
+          },
+          autoAlpha: 1,
+          yPercent: 0,
+          ease: "expo.out",
+          duration: 0.6,
+        },
+        title.value ? "-=0.35" : 0,
+      );
+    }
+
+    if (mainImg.value) {
+      tl.to(
+        mainImg.value,
+        {
+          autoAlpha: 1,
+          filter: "blur(0px)",
+          scale: 1,
+          ease: "power3.out",
+          duration: 0.75,
+        },
+        "-=0.3",
+      );
+    }
+  }, sectionRef.value);
+};
+
+onMounted(async () => {
+  await nextTick();
+  await document.fonts.ready; // ← این خط حیاتیه
+
+  if (contentEl.value && props.content?.trim()) {
+    splitContent = $SplitText.create(contentEl.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (!isPreloading.value) playAnimation();
+});
+
+watch(isPreloading, (loading) => {
+  if (!loading) playAnimation();
+});
+
+onUnmounted(() => {
+  playCtx?.revert();
+  initCtx?.revert();
+  splitContent?.revert();
+});
 </script>
 
 <template>
-  <main
+  <section
+    ref="sectionRef"
     class="page min-h-screen w-full font-primary bg-hive-card text-cream px-5 py-10 sm:px-10 sm:py-14 md:px-16 lg:px-24 lg:py-20"
   >
     <div class="max-w-3xl mx-auto">
       <!-- Top Back Link -->
-      <div>
+      <div class="homeLink">
         <NuxtLink
           to="/"
           class="group inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-honey hover:text-honey-glow transition-colors duration-300"
@@ -27,11 +242,12 @@ definePageMeta({
 
       <!-- Contact Notice Callout -->
       <div
+        ref="topText"
         class="bg-hive-dark mt-4 p-5 sm:p-8 lg:p-10 flex flex-col gap-3 sm:gap-4 text-sm sm:text-base leading-relaxed text-cream/80 rounded-card border border-honey/15 shadow-card"
       >
         <p>
-          For any questions, concerns, or requests related to this Privacy Policy
-          or the handling of your information, please visit the
+          For any questions, concerns, or requests related to this Privacy
+          Policy or the handling of your information, please visit the
           <NuxtLink
             to="/contact"
             class="font-semibold text-honey hover:text-honey-glow underline underline-offset-4 transition-colors duration-300"
@@ -55,6 +271,7 @@ definePageMeta({
           Privacy Policy
         </h1>
         <div
+          ref="dateEle"
           class="mt-2.5 text-xs sm:text-sm text-muted flex flex-wrap items-center gap-1.5"
         >
           <span>Last updated:</span>
@@ -65,20 +282,30 @@ definePageMeta({
       </header>
 
       <!-- Policy Sections -->
-      <div class="divide-y divide-white/10 text-sm sm:text-base leading-relaxed text-cream/80">
+      <div
+        class="divide-y divide-white/10 text-sm sm:text-base leading-relaxed text-cream/80"
+      >
         <!-- Section 1 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle1"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Introduction: About This Website
           </h2>
-          <div class="mt-3 sm:mt-4 space-y-4 text-left sm:text-justify">
+          <div
+            ref="subText1"
+            class="mt-3 sm:mt-4 space-y-4 text-left sm:text-justify"
+          >
             <p>
               Golden Comb is a demonstration website designed to represent a bee
               farm business. An independent portfolio project by
-              <strong class="text-honey-glow font-semibold">Reza Heshmati</strong>
+              <strong class="text-honey-glow font-semibold"
+                >Reza Heshmati</strong
+              >
               (online alias:
-              <strong class="text-honey-glow font-semibold">devheshmati</strong>)
-              for resume and professional showcase purposes.
+              <strong class="text-honey-glow font-semibold">devheshmati</strong
+              >) for resume and professional showcase purposes.
             </p>
             <p>
               This website does not represent an active commercial enterprise.
@@ -102,13 +329,14 @@ definePageMeta({
 
         <!-- Section 2 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle2"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Information We Collect
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
-            <p>
-              We may collect two types of information through this website:
-            </p>
+          <div ref="subText1" class="mt-3 sm:mt-4 text-left sm:text-justify">
+            <p>We may collect two types of information through this website:</p>
 
             <h3 class="text-honey-light font-bold text-base sm:text-lg mt-5">
               Information you voluntarily provide
@@ -119,12 +347,12 @@ definePageMeta({
                 contact form.
               </li>
               <li>
-                Your name, email address, phone number, and shipping address when
-                you place a simulated order.
+                Your name, email address, phone number, and shipping address
+                when you place a simulated order.
               </li>
               <li>
-                Any message or special instructions you include in a contact form
-                or order note.
+                Any message or special instructions you include in a contact
+                form or order note.
               </li>
             </ul>
 
@@ -154,10 +382,13 @@ definePageMeta({
 
         <!-- Section 3 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle3"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             How We Use Your Information
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText3" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>
               Information collected through this website is used only for the
               following purposes:
@@ -167,9 +398,7 @@ definePageMeta({
               <li>
                 Responding to inquiries submitted through the contact form.
               </li>
-              <li>
-                Simulating order processing for demonstration purposes.
-              </li>
+              <li>Simulating order processing for demonstration purposes.</li>
               <li>
                 Managing demonstration bookings for hive visits or workshops, if
                 such a feature is included.
@@ -193,10 +422,13 @@ definePageMeta({
 
         <!-- Section 4 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle4"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Sharing Your Information
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText4" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>
               We do not sell, rent, or trade your personal information.
               Information may be shared only in the following limited
@@ -207,8 +439,8 @@ definePageMeta({
               <li>
                 With service providers that support the operation of this
                 website (for example, hosting providers, email delivery
-                services, or privacy-friendly analytics tools), strictly for
-                the purposes described in this policy.
+                services, or privacy-friendly analytics tools), strictly for the
+                purposes described in this policy.
               </li>
               <li>
                 With competent authorities if required by applicable law or a
@@ -226,10 +458,13 @@ definePageMeta({
 
         <!-- Section 5 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle5"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Cookies and Similar Technologies
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText5" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>
               This website may use cookies and similar technologies for the
               following purposes:
@@ -257,10 +492,13 @@ definePageMeta({
 
         <!-- Section 6 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle6"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Data Security
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText6" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>
               Reasonable technical and organizational measures are used to
               protect information submitted through this website, including:
@@ -287,10 +525,13 @@ definePageMeta({
 
         <!-- Section 7 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle7"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Data Retention
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText7" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>
               Information is retained only for as long as necessary for the
               purposes described in this policy:
@@ -317,16 +558,17 @@ definePageMeta({
 
         <!-- Section 8 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle8"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Your Privacy Rights
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText8" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>Depending on your jurisdiction, you may have the right to:</p>
 
             <ul class="list-disc pl-5 sm:pl-7 mt-2.5 space-y-2">
-              <li>
-                Access the personal information we hold about you.
-              </li>
+              <li>Access the personal information we hold about you.</li>
               <li>Correct inaccurate or incomplete information.</li>
               <li>
                 Request deletion of your information, subject to any legal
@@ -342,10 +584,13 @@ definePageMeta({
 
         <!-- Section 9 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle9"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Bee Farm–Specific Disclaimers
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText9" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <h3 class="text-honey-light font-bold text-base sm:text-lg mt-4">
               About our products
             </h3>
@@ -374,16 +619,19 @@ definePageMeta({
 
         <!-- Section 10 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle10"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Links to Other Websites
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText10" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>
               This website may contain links to external platforms (for example,
               social media or portfolio pages). This Privacy Policy applies only
               to
-              <strong class="text-honey-glow font-semibold">Golden Comb</strong>.
-              Once you leave this website, the privacy policies of the
+              <strong class="text-honey-glow font-semibold">Golden Comb</strong
+              >. Once you leave this website, the privacy policies of the
               destination sites apply, and we are not responsible for their
               content or data practices.
             </p>
@@ -392,10 +640,13 @@ definePageMeta({
 
         <!-- Section 11 -->
         <section class="py-8 sm:py-10">
-          <h2 class="font-bold text-lg sm:text-xl lg:text-2xl text-white">
+          <h2
+            ref="subTitle11"
+            class="font-bold text-lg sm:text-xl lg:text-2xl text-white"
+          >
             Changes to This Policy
           </h2>
-          <div class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText11" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>
               This Privacy Policy may be updated from time to time to reflect
               changes in the website or applicable practices. The “Last updated”
@@ -407,5 +658,5 @@ definePageMeta({
         </section>
       </div>
     </div>
-  </main>
+  </section>
 </template>

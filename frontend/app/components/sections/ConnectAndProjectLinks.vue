@@ -11,7 +11,6 @@ const { $gsap } = useNuxtApp();
 const { isPreloading } = useUI();
 
 let ctx: ReturnType<typeof $gsap.context> | undefined;
-let tl: gsap.core.Timeline | undefined;
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -21,12 +20,21 @@ const showImmediately = () => {
   if (!sectionRef.value) return;
   const linkBoxes = linksFrame.value?.querySelectorAll(".link-item") ?? [];
 
-  $gsap.set([mainTitle.value, mainText.value, ...linkBoxes], {
-    clearProps: "transform",
-    autoAlpha: 1,
-    xPercent: 0,
-    yPercent: 0,
-  });
+  $gsap.set(
+    [
+      sectionRef.value,
+      mainTitle.value,
+      mainText.value,
+      ...linkBoxes,
+      contactButton.value,
+    ],
+    {
+      clearProps: "transform,opacity,visibility",
+      autoAlpha: 1,
+      xPercent: 0,
+      yPercent: 0,
+    },
+  );
 };
 
 const setupAnimation = () => {
@@ -57,8 +65,7 @@ const setupAnimation = () => {
       yPercent: 25,
     });
 
-    tl = $gsap.timeline({
-      paused: true,
+    const tl = $gsap.timeline({
       scrollTrigger: {
         trigger: sectionRef.value,
         start: "top 80%",
@@ -129,6 +136,16 @@ watch(isPreloading, (loading) => {
 });
 
 onMounted(async () => {
+  const linkBoxes = linksFrame.value?.querySelectorAll(".link-item") ?? [];
+  if (!prefersReducedMotion()) {
+    $gsap.set(
+      [mainTitle.value, mainText.value, ...linkBoxes, contactButton.value],
+      {
+        autoAlpha: 0,
+      },
+    );
+  }
+
   await nextTick();
   await document.fonts.ready;
 
@@ -248,7 +265,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Email Direct Contact Button -->
-    <div ref="contactButton" class="mt-2">
+    <div ref="contactButton" class="mt-2 will-change-transform">
       <NuxtLink
         to="/contact"
         class="inline-flex items-center gap-3 px-6 py-3 rounded-xl bg-honey text-black font-semibold hover:bg-honey-glow hover:shadow-[0_0_15px_theme(colors.honey)] transition-colors duration-300"

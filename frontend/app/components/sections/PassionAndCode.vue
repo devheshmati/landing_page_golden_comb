@@ -10,7 +10,6 @@ const { $gsap } = useNuxtApp();
 const { isPreloading } = useUI();
 
 let ctx: ReturnType<typeof $gsap.context> | undefined;
-let tl: gsap.core.Timeline | undefined;
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -23,7 +22,7 @@ const showImmediately = () => {
   $gsap.set(
     [sectionRef.value, mainTitle.value, ...paragraphs, showcaseRef.value],
     {
-      clearProps: "transform",
+      clearProps: "transform,opacity,visibility",
       autoAlpha: 1,
       xPercent: 0,
       yPercent: 0,
@@ -63,8 +62,7 @@ const setupAnimation = () => {
       yPercent: 25,
     });
 
-    tl = $gsap.timeline({
-      paused: true,
+    const tl = $gsap.timeline({
       scrollTrigger: {
         trigger: sectionRef.value,
         start: "top center",
@@ -130,6 +128,16 @@ watch(isPreloading, (loading) => {
 });
 
 onMounted(async () => {
+  const paragraphs = textItemsRef.value?.querySelectorAll("p") ?? [];
+  if (!prefersReducedMotion()) {
+    $gsap.set(
+      [sectionRef.value, mainTitle.value, ...paragraphs, showcaseRef.value],
+      {
+        autoAlpha: 0,
+      },
+    );
+  }
+
   await nextTick();
   await document.fonts.ready;
 
@@ -146,7 +154,7 @@ onUnmounted(() => {
 <template>
   <section
     ref="sectionRef"
-    class="w-11/12 md:w-9/10 max-w-6xl mx-auto p-6 md:p-12 bg-honey-dark/20 border border-honey/20 rounded-2xl shadow-2xl"
+    class="w-11/12 md:w-9/10 max-w-6xl mx-auto p-6 md:p-12 bg-honey-dark/20 border border-honey/20 rounded-2xl shadow-2xl will-change-transform"
   >
     <h3
       ref="mainTitle"
