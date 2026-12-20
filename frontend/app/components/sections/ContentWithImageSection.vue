@@ -146,7 +146,7 @@ const playAnimation = () => {
 
 onMounted(async () => {
   await nextTick();
-  await document.fonts.ready; // ← این خط حیاتیه
+  await document.fonts.ready;
 
   if (contentEl.value && props.content?.trim()) {
     splitContent = $SplitText.create(contentEl.value, {

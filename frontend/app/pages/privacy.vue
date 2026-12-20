@@ -79,6 +79,7 @@ const showEverythingImmediately = () => {
       splitSubText3?.lines ?? [],
       splitSubText4?.lines ?? [],
       splitSubText5?.lines ?? [],
+      splitSubText6?.lines ?? [],
       splitSubText7?.lines ?? [],
       splitSubText8?.lines ?? [],
       splitSubText9?.lines ?? [],
@@ -96,32 +97,73 @@ const showEverythingImmediately = () => {
 const applyInitialState = () => {
   initCtx?.revert();
   initCtx = $gsap.context(() => {
-    if (title.value) {
-      $gsap.set(title.value, {
+    // create initial value of style as a object
+    const style1 = { autoAlpha: 0, yPercent: 100 };
+    const style2 = { autoAlpha: 0, xPercent: -10 };
+
+    if (homeLink.value) {
+      $gsap.set(homeLink.value, style2);
+    }
+
+    // top text
+    if (topText.value) {
+      $gsap.set(topText.value, {
         autoAlpha: 0,
-        yPercent: -100,
       });
     }
 
-    if (splitContent?.lines?.length) {
-      $gsap.set(splitContent.lines, {
-        autoAlpha: 0,
-        yPercent: 100,
-      });
-    } else if (contentEl.value) {
-      $gsap.set(contentEl.value, {
-        autoAlpha: 0,
-        yPercent: 30,
-      });
+    if (splitTopText.lines) {
+      $gsap.set(splitTopText.lines, style1);
     }
 
-    if (mainImg.value) {
-      $gsap.set(mainImg.value, {
-        autoAlpha: 0,
-        scale: 1.2,
-        filter: "blur(10px)",
-      });
+    if (mainTitle.value) {
+      $gsap.set(mainTitle.value, style1);
     }
+
+    if (dateEle.value) {
+      $gsap.set(dateEle.value, style1);
+    }
+
+    // subtitles
+    const subTitles = [
+      subTitle1,
+      subTitle2,
+      subTitle3,
+      subTitle4,
+      subTitle5,
+      subTitle6,
+      subTitle7,
+      subTitle8,
+      subTitle9,
+      subTitle10,
+      subTitle11,
+    ];
+
+    subTitles.forEach((subTitle) => {
+      if (subTitle?.value) {
+        $gsap.set(subTitle.value, style1);
+      }
+    });
+
+    const splitSubTexts = [
+      splitSubText1,
+      splitSubText2,
+      splitSubText3,
+      splitSubText4,
+      splitSubText5,
+      splitSubText6,
+      splitSubText7,
+      splitSubText8,
+      splitSubText9,
+      splitSubText10,
+      splitSubText11,
+    ];
+
+    splitSubTexts.forEach((item) => {
+      if (item?.lines?.length) {
+        $gsap.set(item.lines, style1);
+      }
+    });
   }, sectionRef.value);
 };
 
@@ -138,71 +180,207 @@ const playAnimation = () => {
   playCtx?.revert();
   applyInitialState();
 
-  const contentTargets = splitContent?.lines?.length
-    ? splitContent.lines
-    : contentEl.value;
-
   playCtx = $gsap.context(() => {
-    const tl = $gsap.timeline({
-      scrollTrigger: {
-        trigger: sectionRef.value,
-        start: "top center",
-        end: "top center",
-        toggleActions: "play none resume reverse",
-      },
-    });
+    const tl = $gsap.timeline();
 
-    if (title.value) {
-      tl.to(title.value, {
+    if (topText.value && splitTopText.lines) {
+      tl.to(topText.value, {
+        autoAlpha: 1,
+        ease: "power3.out",
+        duration: 0.7,
+      }).to(splitTopText.lines, {
         autoAlpha: 1,
         yPercent: 0,
+        ease: "expo.out",
+        stagger: {
+          each: 0.2,
+        },
+      });
+    }
+
+    if (homeLink.value) {
+      $gsap.to(homeLink.value, {
+        autoAlpha: 1,
+        xPercent: 0,
         ease: "expo.out",
         duration: 0.7,
       });
     }
 
-    if (contentTargets) {
-      tl.to(
-        contentTargets,
-        {
-          stagger: {
-            each: 0.12,
+    if (mainTitle.value) {
+      $gsap.to(mainTitle.value, {
+        delay: 0.5,
+        autoAlpha: 1,
+        yPercent: 0,
+        ease: "power3.out",
+        duration: 0.8,
+      });
+    }
+
+    if (dateEle.value) {
+      $gsap.to(dateEle.value, {
+        delay: 0.5,
+        autoAlpha: 1,
+        yPercent: 0,
+        ease: "power3.out",
+        duration: 1.2,
+      });
+    }
+
+    // subtitles
+    const subTitles = [
+      subTitle1,
+      subTitle2,
+      subTitle3,
+      subTitle4,
+      subTitle5,
+      subTitle6,
+      subTitle7,
+      subTitle8,
+      subTitle9,
+      subTitle10,
+      subTitle11,
+    ];
+
+    if (subTitles.length > 0 && subTitles.every(Boolean)) {
+      subTitles.forEach((item) => {
+        $gsap.to(item.value, {
+          scrollTrigger: {
+            trigger: item.value,
+            start: "top 80%",
+            end: "bottom 80%",
+            toggleActions: "play none resume reverse",
           },
           autoAlpha: 1,
           yPercent: 0,
-          ease: "expo.out",
-          duration: 0.6,
-        },
-        title.value ? "-=0.35" : 0,
-      );
+        });
+      });
     }
 
-    if (mainImg.value) {
-      tl.to(
-        mainImg.value,
-        {
+    const splitSubTexts = [
+      splitSubText1,
+      splitSubText2,
+      splitSubText3,
+      splitSubText4,
+      splitSubText5,
+      splitSubText6,
+      splitSubText7,
+      splitSubText8,
+      splitSubText9,
+      splitSubText10,
+      splitSubText11,
+    ];
+
+    if (splitSubTexts.length > 0 && splitSubTexts.every(Boolean)) {
+      splitSubTexts.forEach((item) => {
+        $gsap.to(item.lines, {
+          scrollTrigger: {
+            trigger: item.lines[0],
+            start: "top 80%",
+            end: "bottom 80%",
+            toggleActions: "play none none reverse",
+          },
           autoAlpha: 1,
-          filter: "blur(0px)",
-          scale: 1,
-          ease: "power3.out",
-          duration: 0.75,
-        },
-        "-=0.3",
-      );
+          ease: "expo.out",
+          yPercent: 0,
+          stagger: {
+            each: 0.2,
+          },
+        });
+      });
     }
   }, sectionRef.value);
 };
 
 onMounted(async () => {
   await nextTick();
-  await document.fonts.ready; // ← این خط حیاتیه
+  await document.fonts.ready;
 
-  if (contentEl.value && props.content?.trim()) {
-    splitContent = $SplitText.create(contentEl.value, {
+  if (topText.value) {
+    splitTopText = $SplitText.create(topText.value, {
       type: "lines",
       mask: "lines",
     });
   }
+
+  if (subText1.value) {
+    splitSubText1 = $SplitText.create(subText1.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText2.value) {
+    splitSubText2 = $SplitText.create(subText2.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText3.value) {
+    splitSubText3 = $SplitText.create(subText3.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText4.value) {
+    splitSubText4 = $SplitText.create(subText4.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText5.value) {
+    splitSubText5 = $SplitText.create(subText5.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText6.value) {
+    splitSubText6 = $SplitText.create(subText6.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText7.value) {
+    splitSubText7 = $SplitText.create(subText7.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText8.value) {
+    splitSubText8 = $SplitText.create(subText8.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText9.value) {
+    splitSubText9 = $SplitText.create(subText9.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText10.value) {
+    splitSubText10 = $SplitText.create(subText10.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  if (subText11.value) {
+    splitSubText11 = $SplitText.create(subText11.value, {
+      type: "lines",
+      mask: "lines",
+    });
+  }
+
+  applyInitialState();
 
   if (!isPreloading.value) playAnimation();
 });
@@ -214,7 +392,21 @@ watch(isPreloading, (loading) => {
 onUnmounted(() => {
   playCtx?.revert();
   initCtx?.revert();
-  splitContent?.revert();
+  splitTopText?.revert();
+
+  [
+    splitSubText1,
+    splitSubText2,
+    splitSubText3,
+    splitSubText4,
+    splitSubText5,
+    splitSubText6,
+    splitSubText7,
+    splitSubText8,
+    splitSubText9,
+    splitSubText10,
+    splitSubText11,
+  ].forEach((s) => s?.revert());
 });
 </script>
 
@@ -225,7 +417,7 @@ onUnmounted(() => {
   >
     <div class="max-w-3xl mx-auto">
       <!-- Top Back Link -->
-      <div class="homeLink">
+      <div ref="homeLink">
         <NuxtLink
           to="/"
           class="group inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-honey hover:text-honey-glow transition-colors duration-300"
@@ -266,6 +458,7 @@ onUnmounted(() => {
       <!-- Page Title -->
       <header class="mt-12 sm:mt-16 lg:mt-20 border-b border-white/10 pb-6">
         <h1
+          ref="mainTitle"
           class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white"
         >
           Privacy Policy
@@ -335,7 +528,7 @@ onUnmounted(() => {
           >
             Information We Collect
           </h2>
-          <div ref="subText1" class="mt-3 sm:mt-4 text-left sm:text-justify">
+          <div ref="subText2" class="mt-3 sm:mt-4 text-left sm:text-justify">
             <p>We may collect two types of information through this website:</p>
 
             <h3 class="text-honey-light font-bold text-base sm:text-lg mt-5">
