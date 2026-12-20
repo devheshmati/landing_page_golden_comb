@@ -30,6 +30,9 @@ A modern, motion-rich landing page for **Golden Comb**, a premium honey brand se
 #example 2
 [![Watch demo video]](https://github.com/devheshmati/landing_page_golden_comb/blob/main/showcase/showcase1_with_music.mp4)
 
+#example 3
+<video src="https://github.com/devheshmati/landing_page_golden_comb/blob/main/showcase/showcase1_with_music.mp4" controls>
+
 
 > 🎥 If the player above does not load, watch the full walkthrough directly: [`showcase/showcase1_with_music.mp4`](./showcase/showcase1_with_music.mp4)
 
