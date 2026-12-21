@@ -25,12 +25,9 @@ A modern, motion-rich landing page for **Golden Comb**, a premium honey brand se
 **🔗 Live:** [https://landing-page-golden-comb.vercel.app/](https://landing-page-golden-comb.vercel.app/)
 
 
-[![Watch the video]](https://youtu.be/FcW18EtYI4o)
-<video src="https://youtu.be/FcW18EtYI4o" width="320" height="240" controls></video>
-
-<p align="center" width="100%">
-<video src="https://youtu.be/FcW18EtYI4o" width="80%" controls></video>
-</p>
+<video autoplay loop muted playsinline width="100%">
+  <source src="./showcase/showcase1_with_music.mp4" type="video/mp4">
+</video>
 
 > 🎥 If the player above does not load, watch the full walkthrough directly: [`showcase/showcase1_with_music.mp4`](./showcase/showcase1_with_music.mp4)
 
