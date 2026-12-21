@@ -26,7 +26,8 @@ A modern, motion-rich landing page for **Golden Comb**, a premium honey brand se
 
 
 [![Watch the video]](https://youtu.be/FcW18EtYI4o)
-<video src="https://youtu.be/FcW18EtYI4o" width="400" />
+<video src="https://youtu.be/FcW18EtYI4o" width="320" height="240" controls></video>
+
 > 🎥 If the player above does not load, watch the full walkthrough directly: [`showcase/showcase1_with_music.mp4`](./showcase/showcase1_with_music.mp4)
 
 ---
