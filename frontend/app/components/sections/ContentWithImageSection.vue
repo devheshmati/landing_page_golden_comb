@@ -138,7 +138,7 @@ const playAnimation = () => {
           ease: "power3.out",
           duration: 0.75,
         },
-        "-=0.3",
+        "-=1.2",
       );
     }
   }, sectionRef.value);
